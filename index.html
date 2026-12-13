@@ -45,7 +45,6 @@
       flex-direction: column;
     }
 
-    /* ==================== UTILITY ==================== */
     .hidden {
       display: none !important;
     }
@@ -125,7 +124,7 @@
       color: var(--blue-primary);
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid var(--border-color);
@@ -137,7 +136,7 @@
       transition: border-color 0.15s;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--blue-primary);
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
     }
@@ -301,10 +300,10 @@
     .nav-tab {
       background: rgba(255, 255, 255, 0.14);
       color: #FFFFFF;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     .nav-tab:hover {
@@ -320,7 +319,8 @@
     .header-user {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .cashier-pill {
@@ -328,9 +328,18 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--yellow-primary);
+    }
+
+    .sync-pill {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #FFFFFF;
     }
 
     /* ==================== MAIN CONTAINER ==================== */
@@ -401,7 +410,6 @@
       gap: 8px;
       transition: all 0.15s ease;
       cursor: pointer;
-      position: relative;
     }
 
     .product-item-card:hover:not(.out-of-stock) {
@@ -561,7 +569,7 @@
       margin-bottom: 12px;
     }
 
-    /* ==================== INVENTORY VIEW ==================== */
+    /* ==================== INVENTORY & SETTINGS GRID ==================== */
     .inventory-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -605,6 +613,35 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .settings-section-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .settings-section-card.accent-blue { border-top: 5px solid var(--blue-primary); }
+    .settings-section-card.accent-yellow { border-top: 5px solid var(--yellow-primary); }
+    .settings-section-card.accent-red { border-top: 5px solid var(--red-primary); }
+
+    .cashier-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 8px;
     }
 
     /* Empty State */
@@ -688,6 +725,13 @@
       font-weight: 700;
       margin-bottom: 5px;
       color: var(--text-main);
+    }
+
+    .form-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
     }
 
     .modal-actions {
@@ -825,9 +869,9 @@
   <!-- ==================== 1. LOCK SCREEN (KODE KASIR) ==================== -->
   <section id="lock-screen">
     <div class="lock-card">
-      <div class="brand-logo-box">AWW</div>
+      <div class="brand-logo-box" id="lock-store-logo">AWW</div>
       <h1>Sistem Kasir & Inventory</h1>
-      <p>Khusus Toko Barang Diskonan &bull; Masukkan Kode Kasir</p>
+      <p id="lock-store-tagline">Khusus Toko Barang Diskonan &bull; Masukkan Kode Kasir</p>
 
       <input
         type="password"
@@ -856,7 +900,7 @@
       <div class="code-hint-box">
         <strong>Info Kode Akses Default:</strong><br />
         &bull; Kode Kasir 1: <strong>1111</strong> | Kode Kasir 2: <strong>2222</strong><br />
-        &bull; Kode Admin (Tambah/Kurang Stok): <strong>9999</strong>
+        &bull; Kode Admin (Inventory & Pengaturan): <strong>9999</strong>
       </div>
     </div>
   </section>
@@ -866,10 +910,10 @@
     <header class="app-header">
       <div class="header-inner">
         <div class="header-brand">
-          <div class="header-logo">AWW</div>
+          <div class="header-logo" id="header-store-logo">AWW</div>
           <div class="header-title">
-            <h2>TOKO AWW</h2>
-            <span>Spesialis Barang Diskonan</span>
+            <h2 id="header-store-name">TOKO AWW</h2>
+            <span id="header-store-tagline">Spesialis Barang Diskonan</span>
           </div>
         </div>
 
@@ -883,12 +927,16 @@
           <button type="button" class="nav-tab" id="tab-btn-hist" onclick="switchTab('hist')">
             🧾 Riwayat Struk (<span id="nav-hist-count">0</span>)
           </button>
+          <button type="button" class="nav-tab" id="tab-btn-set" onclick="switchTab('set')">
+            ⚙️ Pengaturan
+          </button>
         </nav>
 
         <div class="header-user">
+          <span class="sync-pill" id="sync-status-pill">💾 Mode Lokal</span>
           <span class="cashier-pill" id="active-cashier-label">👤 Kasir 1</span>
           <button type="button" class="btn-red" style="padding: 7px 12px; font-size: 0.82rem;" onclick="logoutCashier()">
-            🔒 Kunci Kasir
+            🔒 Kunci
           </button>
         </div>
       </div>
@@ -898,7 +946,6 @@
       <!-- ==================== TAB 1: KASIR (POS) ==================== -->
       <section id="view-pos">
         <div class="pos-layout">
-          <!-- Katalog Barang Diskon -->
           <div class="panel-card">
             <div class="panel-header">
               <h3>🏷️ Pilih Barang Diskonan</h3>
@@ -914,7 +961,7 @@
 
             <div id="pos-empty-state" class="empty-state-box hidden">
               <div class="empty-state-icon">📦</div>
-              <h4>Belum Ada Barang di Inventory Toko AWW</h4>
+              <h4>Belum Ada Barang di Inventory</h4>
               <p>
                 Stok barang saat ini masih kosong. Silakan isi daftar barang diskonan terlebih dahulu melalui menu
                 <strong>Inventory & Stok</strong> menggunakan Kode Admin.
@@ -927,7 +974,6 @@
             <div id="pos-product-grid" class="product-grid"></div>
           </div>
 
-          <!-- Keranjang & Pembayaran -->
           <div class="panel-card cart-panel">
             <div class="panel-header">
               <h3>🧾 Keranjang Transaksi</h3>
@@ -977,8 +1023,8 @@
               <strong id="cart-change-display" style="font-size: 1.05rem; color: var(--blue-primary);">Rp 0</strong>
             </div>
 
-            <div class="no-exchange-banner">
-              ⚠️ Barang diskonan yang sudah dibeli tidak dapat ditukar dalam bentuk apa pun.
+            <div class="no-exchange-banner" id="pos-policy-banner">
+              ⚠️ BARANG DISKONAN YANG SUDAH DIBELI TIDAK DAPAT DITUKAR DALAM BENTUK APA PUN.
             </div>
 
             <button type="button" class="btn-red" style="width: 100%; padding: 13px; font-size: 1rem;" onclick="processCheckout()">
@@ -998,14 +1044,9 @@
                 Setiap penambahan atau pengurangan barang/stok wajib diverifikasi dengan <strong>Kode Admin</strong>.
               </span>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn-outline" onclick="openChangePinModal()">
-                🔑 Ubah Kode PIN
-              </button>
-              <button type="button" class="btn-blue" onclick="requestAdminAction({ type: 'ADD_NEW_PRODUCT' })">
-                + Tambah Barang Baru
-              </button>
-            </div>
+            <button type="button" class="btn-blue" onclick="requestAdminAction({ type: 'ADD_NEW_PRODUCT' })">
+              + Tambah Barang Baru
+            </button>
           </div>
 
           <div class="inventory-toolbar">
@@ -1019,12 +1060,11 @@
             <span class="badge badge-blue" id="inv-summary-badge">Total: 0 Jenis Barang | 0 Unit Stok</span>
           </div>
 
-          <!-- Empty State Inventory -->
           <div id="inv-empty-state" class="empty-state-box">
             <div class="empty-state-icon">🗂️</div>
-            <h4>Inventory Toko AWW Masih Kosong</h4>
+            <h4>Inventory Masih Kosong</h4>
             <p>
-              Belum ada data barang yang dimasukkan. Klik tombol di bawah dan masukkan <strong>Kode Admin (9999)</strong>
+              Belum ada data barang yang dimasukkan. Klik tombol di bawah dan masukkan <strong>Kode Admin</strong>
               untuk mulai menambahkan produk diskonan pertama Anda.
             </p>
             <button type="button" class="btn-yellow" onclick="requestAdminAction({ type: 'ADD_NEW_PRODUCT' })">
@@ -1032,7 +1072,6 @@
             </button>
           </div>
 
-          <!-- Tabel Inventory -->
           <div id="inv-table-wrapper" class="table-wrapper hidden">
             <table>
               <thead>
@@ -1083,6 +1122,119 @@
           </div>
         </div>
       </section>
+
+      <!-- ==================== TAB 4: PENGATURAN (RESTORED) ==================== -->
+      <section id="view-set" class="hidden">
+        <div class="settings-grid">
+          <!-- 1. Pengaturan Toko & Struk -->
+          <div class="settings-section-card accent-blue">
+            <div class="panel-header">
+              <h3>🏪 Identitas Toko & Struk</h3>
+            </div>
+            <div class="form-group">
+              <label for="set-store-name">Nama Toko (Tampil di Header & Struk)</label>
+              <input type="text" id="set-store-name" placeholder="Contoh: AWW" />
+            </div>
+            <div class="form-group">
+              <label for="set-store-tagline">Sub-Judul / Keterangan Toko</label>
+              <input type="text" id="set-store-tagline" placeholder="Contoh: TOKO BARANG DISKONAN" />
+            </div>
+            <div class="form-group">
+              <label for="set-receipt-policy">Keterangan Ketentuan di Bawah Struk</label>
+              <textarea id="set-receipt-policy" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="set-receipt-footer">Pesan Penutup Struk</label>
+              <input type="text" id="set-receipt-footer" />
+            </div>
+            <button type="button" class="btn-blue" style="width: 100%;" onclick="saveStoreSettings()">
+              🔐 Simpan Pengaturan Toko
+            </button>
+          </div>
+
+          <!-- 2. Manajemen Kode Kasir & Admin -->
+          <div class="settings-section-card accent-yellow">
+            <div class="panel-header">
+              <h3>🔑 Kode Akses Kasir & Admin</h3>
+            </div>
+
+            <div class="form-group">
+              <label>Daftar Kasir Aktif</label>
+              <div id="settings-cashier-list"></div>
+            </div>
+
+            <div style="background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 14px;">
+              <strong style="font-size: 0.86rem; display: block; margin-bottom: 8px;">+ Tambah Kasir Baru</strong>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                <input type="text" id="new-cashier-name" placeholder="Nama (misal: Kasir 3)" />
+                <input type="text" id="new-cashier-code" placeholder="Kode PIN (misal: 3333)" />
+              </div>
+              <button type="button" class="btn-yellow" style="width: 100%; padding: 8px;" onclick="addCashierAccount()">
+                🔐 Tambah Kasir
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label for="set-new-admin-code">Ubah Kode Admin / Gudang</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="set-new-admin-code" placeholder="Kode Admin baru..." />
+                <button type="button" class="btn-blue" onclick="changeAdminCode()">🔐 Ubah</button>
+              </div>
+              <div class="form-hint">Kode Admin digunakan untuk menambah/mengurangi stok dan mengubah pengaturan.</div>
+            </div>
+          </div>
+
+          <!-- 3. Sinkronisasi Cloud Firebase (Opsional) -->
+          <div class="settings-section-card accent-blue">
+            <div class="panel-header">
+              <h3>☁️ Sinkronisasi Firebase (Opsional)</h3>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
+              Tautkan ke <strong>Firebase Realtime Database</strong> jika ingin stok, kasir, dan struk tersinkronisasi otomatis antar HP/tablet secara <em>real-time</em>. Kosongkan jika hanya memakai 1 perangkat lokal.
+            </p>
+            <div class="form-group">
+              <label for="set-firebase-url">URL Firebase Realtime Database</label>
+              <input
+                type="url"
+                id="set-firebase-url"
+                placeholder="https://nama-project-default-rtdb.asia-southeast1.firebasedatabase.app"
+              />
+              <div class="form-hint">Pastikan Rules Realtime Database diatur ke mode baca/tulis agar perangkat bisa terhubung.</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-blue" style="flex: 1;" onclick="connectFirebase()">
+                🔗 Simpan & Hubungkan
+              </button>
+              <button type="button" class="btn-outline" onclick="disconnectFirebase()">
+                Putuskan
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Backup & Reset Data -->
+          <div class="settings-section-card accent-red">
+            <div class="panel-header">
+              <h3>💾 Cadangan & Reset Data</h3>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">
+              Unduh file cadangan (JSON) secara berkala atau pulihkan data ke perangkat lain.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <button type="button" class="btn-outline" onclick="exportBackupJson()">
+                ⬇️ Download File Cadangan (.json)
+              </button>
+              <label class="btn-outline" style="cursor: pointer; text-align: center;">
+                ⬆️ Restore Data dari File (.json)
+                <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+              </label>
+              <hr style="border: none; border-top: 1px dashed var(--border-color); margin: 6px 0;" />
+              <button type="button" class="btn-red" onclick="requestAdminAction({ type: 'RESET_ALL_DATA' })">
+                🔐 Reset Semua Data ke Awal
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -1094,7 +1246,7 @@
         <button type="button" class="btn-outline" style="padding: 4px 10px;" onclick="closeAdminCodeModal()">✕</button>
       </div>
       <p id="admin-action-desc" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
-        Masukkan Kode Admin untuk melanjutkan perubahan inventory.
+        Masukkan Kode Admin untuk melanjutkan perubahan.
       </p>
       <div class="form-group">
         <label for="admin-verify-input">Kode Admin / Gudang</label>
@@ -1169,37 +1321,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: UBAH KODE PIN ==================== -->
-  <div id="change-pin-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>🔑 Pengaturan Kode Akses</h3>
-        <button type="button" class="btn-outline" style="padding: 4px 10px;" onclick="closeChangePinModal()">✕</button>
-      </div>
-      <div class="form-group">
-        <label for="pin-admin-current">Kode Admin Saat Ini (Wajib)</label>
-        <input type="password" id="pin-admin-current" placeholder="Masukkan kode admin saat ini" />
-      </div>
-      <div class="form-group">
-        <label for="pin-admin-new">Kode Admin Baru (Kosongkan jika tetap)</label>
-        <input type="text" id="pin-admin-new" placeholder="Contoh: 9999" />
-      </div>
-      <div class="form-group">
-        <label for="pin-kasir1-new">Kode Kasir 1 Baru</label>
-        <input type="text" id="pin-kasir1-new" placeholder="Contoh: 1111" />
-      </div>
-      <div class="form-group">
-        <label for="pin-kasir2-new">Kode Kasir 2 Baru</label>
-        <input type="text" id="pin-kasir2-new" placeholder="Contoh: 2222" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-outline" onclick="closeChangePinModal()">Batal</button>
-        <button type="button" class="btn-blue" onclick="saveNewPins()">Simpan Kode</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 5: STRUK TRANSAKSI ==================== -->
+  <!-- ==================== MODAL 4: STRUK TRANSAKSI ==================== -->
   <div id="receipt-modal" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width: 400px;">
       <div class="modal-header no-print">
@@ -1207,11 +1329,10 @@
         <button type="button" class="btn-outline" style="padding: 4px 10px;" onclick="closeReceiptModal()">✕</button>
       </div>
 
-      <!-- Area Struk yang Dicetak -->
       <div id="receipt-print-area">
         <div class="receipt-center">
-          <div class="receipt-store-name">AWW</div>
-          <div>TOKO BARANG DISKONAN</div>
+          <div class="receipt-store-name" id="rec-store-name">AWW</div>
+          <div id="rec-store-tagline">TOKO BARANG DISKONAN</div>
         </div>
         <div class="receipt-divider"></div>
         <div class="receipt-row">
@@ -1228,7 +1349,6 @@
         </div>
         <div class="receipt-divider"></div>
 
-        <!-- Daftar Barang di Struk -->
         <div id="rec-items-container"></div>
 
         <div class="receipt-divider"></div>
@@ -1245,12 +1365,12 @@
           <span id="rec-change">Rp 0</span>
         </div>
 
-        <div class="receipt-warning-box">
+        <div class="receipt-warning-box" id="rec-policy-box">
           PERHATIAN:<br />
           BARANG DISKONAN YANG SUDAH DIBELI TIDAK DAPAT DITUKAR DALAM BENTUK APA PUN.
         </div>
 
-        <div class="receipt-center" style="margin-top: 8px; font-size: 0.78rem;">
+        <div class="receipt-center" id="rec-footer-text" style="margin-top: 8px; font-size: 0.78rem;">
           Terima kasih telah berbelanja di AWW
         </div>
       </div>
@@ -1262,7 +1382,6 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div id="toast-box"></div>
 
   <script>
@@ -1270,7 +1389,9 @@
     const STORAGE_KEYS = {
       PRODUCTS: 'aww_pos_products_v1',
       TRANSACTIONS: 'aww_pos_transactions_v1',
-      CODES: 'aww_pos_codes_v1'
+      CODES: 'aww_pos_codes_v1',
+      SETTINGS: 'aww_pos_settings_v1',
+      FIREBASE_URL: 'aww_pos_firebase_url_v1'
     };
 
     const DEFAULT_CODES = {
@@ -1281,13 +1402,23 @@
       }
     };
 
-    // State Aplikasi (Inventory awal kosong sesuai permintaan)
+    const DEFAULT_SETTINGS = {
+      storeName: 'AWW',
+      storeTagline: 'TOKO BARANG DISKONAN',
+      receiptPolicy: 'BARANG DISKONAN YANG SUDAH DIBELI TIDAK DAPAT DITUKAR DALAM BENTUK APA PUN.',
+      receiptFooter: 'Terima kasih telah berbelanja di AWW'
+    };
+
+    // State Aplikasi (Inventory awal kosong)
     let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS)) || [];
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) || [];
     let accessCodes = JSON.parse(localStorage.getItem(STORAGE_KEYS.CODES)) || DEFAULT_CODES;
+    let storeSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)) || DEFAULT_SETTINGS;
+    let firebaseUrl = localStorage.getItem(STORAGE_KEYS.FIREBASE_URL) || '';
+    let lastSyncTimestamp = 0;
 
-    let currentCashier = null; // { code, name }
-    let cart = []; // [{ productId, name, price, normalPrice, qty }]
+    let currentCashier = null;
+    let cart = [];
     let pendingAdminAction = null;
     let currentAdjustContext = null;
 
@@ -1298,20 +1429,15 @@
 
     function formatDateTime(dateObj) {
       const pad = (n) => String(n).padStart(2, '0');
-      const d = pad(dateObj.getDate());
-      const m = pad(dateObj.getMonth() + 1);
-      const y = dateObj.getFullYear();
-      const h = pad(dateObj.getHours());
-      const min = pad(dateObj.getMinutes());
-      const s = pad(dateObj.getSeconds());
-      return `${d}/${m}/${y} ${h}:${min}:${s}`;
+      return `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
     }
 
-    function saveAllData() {
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
-      localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
-      localStorage.setItem(STORAGE_KEYS.CODES, JSON.stringify(accessCodes));
-      updateHeaderCounters();
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function showToast(message, isError = false) {
@@ -1320,9 +1446,39 @@
       el.className = 'toast-msg' + (isError ? ' error' : '');
       el.textContent = message;
       box.appendChild(el);
-      setTimeout(() => {
-        el.remove();
-      }, 3000);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function applyStoreSettingsToUI() {
+      const name = storeSettings.storeName || 'AWW';
+      const tagline = storeSettings.storeTagline || 'TOKO BARANG DISKONAN';
+      const policy = storeSettings.receiptPolicy || DEFAULT_SETTINGS.receiptPolicy;
+      const footer = storeSettings.receiptFooter || `Terima kasih telah berbelanja di ${name}`;
+
+      document.getElementById('lock-store-logo').textContent = name;
+      document.getElementById('lock-store-tagline').textContent = `${tagline} • Masukkan Kode Kasir`;
+      document.getElementById('header-store-logo').textContent = name;
+      document.getElementById('header-store-name').textContent = `TOKO ${name}`;
+      document.getElementById('header-store-tagline').textContent = tagline;
+      document.getElementById('pos-policy-banner').textContent = `⚠️ ${policy}`;
+
+      document.getElementById('rec-store-name').textContent = name;
+      document.getElementById('rec-store-tagline').textContent = tagline;
+      document.getElementById('rec-policy-box').innerHTML = `PERHATIAN:<br />${escapeHtml(policy)}`;
+      document.getElementById('rec-footer-text').textContent = footer;
+    }
+
+    function saveAllData(syncToCloud = true) {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+      localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
+      localStorage.setItem(STORAGE_KEYS.CODES, JSON.stringify(accessCodes));
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(storeSettings));
+      updateHeaderCounters();
+      applyStoreSettingsToUI();
+
+      if (syncToCloud && firebaseUrl) {
+        pushToFirebase();
+      }
     }
 
     function updateHeaderCounters() {
@@ -1330,12 +1486,109 @@
       document.getElementById('nav-hist-count').textContent = transactions.length;
     }
 
+    /* ==================== SINKRONISASI FIREBASE (OPSIONAL) ==================== */
+    function cleanFirebaseBaseUrl(url) {
+      return url.trim().replace(/\/+$/, '');
+    }
+
+    function updateSyncPill(statusText) {
+      document.getElementById('sync-status-pill').textContent = statusText;
+    }
+
+    async function pushToFirebase() {
+      if (!firebaseUrl) return;
+      const endpoint = `${cleanFirebaseBaseUrl(firebaseUrl)}/aww_pos_data.json`;
+      const now = Date.now();
+      lastSyncTimestamp = now;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            products,
+            transactions,
+            accessCodes,
+            storeSettings,
+            updatedAt: now
+          })
+        });
+        if (res.ok) {
+          updateSyncPill('☁️ Firebase Aktif');
+        } else {
+          updateSyncPill('⚠️ Gagal Sync');
+        }
+      } catch (err) {
+        updateSyncPill('⚠️ Offline (Lokal)');
+      }
+    }
+
+    async function pullFromFirebase(isManualConnect = false) {
+      if (!firebaseUrl) {
+        updateSyncPill('💾 Mode Lokal');
+        return;
+      }
+      const endpoint = `${cleanFirebaseBaseUrl(firebaseUrl)}/aww_pos_data.json`;
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remoteData = await res.json();
+
+        if (remoteData && typeof remoteData === 'object') {
+          if (isManualConnect || (remoteData.updatedAt && remoteData.updatedAt > lastSyncTimestamp)) {
+            products = Array.isArray(remoteData.products) ? remoteData.products : [];
+            transactions = Array.isArray(remoteData.transactions) ? remoteData.transactions : [];
+            if (remoteData.accessCodes) accessCodes = remoteData.accessCodes;
+            if (remoteData.storeSettings) storeSettings = remoteData.storeSettings;
+            lastSyncTimestamp = remoteData.updatedAt || Date.now();
+
+            saveAllData(false);
+            refreshAllViews();
+            if (isManualConnect) showToast('Berhasil terhubung & memuat data dari Firebase!');
+          }
+        } else if (isManualConnect) {
+          // Database Firebase masih kosong, unggah data awal
+          await pushToFirebase();
+          showToast('Terhubung ke Firebase! Data awal berhasil diunggah.');
+        }
+        updateSyncPill('☁️ Firebase Aktif');
+      } catch (err) {
+        updateSyncPill('⚠️ Cek URL Firebase');
+        if (isManualConnect) {
+          showToast('Gagal terhubung ke Firebase. Periksa URL & Rules database.', true);
+        }
+      }
+    }
+
+    function connectFirebase() {
+      const inputUrl = document.getElementById('set-firebase-url').value.trim();
+      if (!inputUrl || !inputUrl.startsWith('https://')) {
+        showToast('Masukkan URL Firebase yang valid (diawali https://)', true);
+        return;
+      }
+      firebaseUrl = cleanFirebaseBaseUrl(inputUrl);
+      localStorage.setItem(STORAGE_KEYS.FIREBASE_URL, firebaseUrl);
+      pullFromFirebase(true);
+    }
+
+    function disconnectFirebase() {
+      firebaseUrl = '';
+      localStorage.removeItem(STORAGE_KEYS.FIREBASE_URL);
+      document.getElementById('set-firebase-url').value = '';
+      updateSyncPill('💾 Mode Lokal');
+      showToast('Koneksi Firebase diputuskan. Kembali ke mode lokal.');
+    }
+
+    // Cek pembaruan Firebase tiap 5 detik jika terhubung
+    setInterval(() => {
+      if (firebaseUrl && currentCashier) {
+        pullFromFirebase(false);
+      }
+    }, 5000);
+
     /* ==================== 1. LOGIN & KODE KASIR ==================== */
     function appendPin(digit) {
       const input = document.getElementById('cashier-pin-input');
-      if (input.value.length < 10) {
-        input.value += digit;
-      }
+      if (input.value.length < 10) input.value += digit;
     }
 
     function clearPin() {
@@ -1363,6 +1616,7 @@
         document.getElementById('main-app').classList.remove('hidden');
         clearPin();
         refreshAllViews();
+        if (firebaseUrl) pullFromFirebase(false);
         showToast(`Selamat bertugas, ${currentCashier.name}!`);
       } else {
         showToast('Kode Kasir tidak valid!', true);
@@ -1379,7 +1633,7 @@
 
     /* ==================== NAVIGASI TAB ==================== */
     function switchTab(tabName) {
-      ['pos', 'inv', 'hist'].forEach((t) => {
+      ['pos', 'inv', 'hist', 'set'].forEach((t) => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         document.getElementById(`tab-btn-${t}`).classList.remove('active');
       });
@@ -1389,14 +1643,17 @@
       if (tabName === 'pos') renderPosProducts();
       if (tabName === 'inv') renderInventoryTable();
       if (tabName === 'hist') renderHistoryTable();
+      if (tabName === 'set') renderSettingsView();
     }
 
     function refreshAllViews() {
       updateHeaderCounters();
+      applyStoreSettingsToUI();
       renderPosProducts();
       renderCart();
       renderInventoryTable();
       renderHistoryTable();
+      renderSettingsView();
     }
 
     /* ==================== 2. KASIR (POS) & KERANJANG ==================== */
@@ -1444,7 +1701,7 @@
                 </span>
               </div>
               <div>
-                <div style="font-size: 0.72rem; color: var(--text-muted);">${p.sku}</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(p.sku)}</div>
                 <div class="prod-name">${escapeHtml(p.name)}</div>
               </div>
               <div>
@@ -1556,15 +1813,13 @@
     }
 
     function setExactCash() {
-      const total = getCartTotal();
-      document.getElementById('cash-received-input').value = total;
+      document.getElementById('cash-received-input').value = getCartTotal();
       updateChangeDisplay();
     }
 
     function addCash(amount) {
       const input = document.getElementById('cash-received-input');
-      const current = Number(input.value || 0);
-      input.value = current + amount;
+      input.value = Number(input.value || 0) + amount;
       updateChangeDisplay();
     }
 
@@ -1609,7 +1864,6 @@
         return;
       }
 
-      // Kurangi stok di inventory
       for (const item of cart) {
         const prod = products.find((p) => p.id === item.productId);
         if (!prod || prod.stock < item.qty) {
@@ -1624,10 +1878,8 @@
       });
 
       const now = new Date();
-      const receiptNo = 'AWW-' + now.getFullYear().toString().slice(-2) +
-        String(now.getMonth() + 1).padStart(2, '0') +
-        String(now.getDate()).padStart(2, '0') + '-' +
-        String(transactions.length + 1).padStart(4, '0');
+      const prefix = (storeSettings.storeName || 'AWW').replace(/\s+/g, '').toUpperCase();
+      const receiptNo = `${prefix}-${now.getFullYear().toString().slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(transactions.length + 1).padStart(4, '0')}`;
 
       const txRecord = {
         id: 'tx_' + Date.now(),
@@ -1644,7 +1896,7 @@
       transactions.unshift(txRecord);
       cart = [];
       resetCashInput();
-      saveAllData();
+      saveAllData(true);
       refreshAllViews();
 
       openReceiptModal(txRecord);
@@ -1656,16 +1908,19 @@
       pendingAdminAction = actionObj;
       const descEl = document.getElementById('admin-action-desc');
 
-      if (actionObj.type === 'ADD_NEW_PRODUCT') {
-        descEl.textContent = 'Masukkan Kode Admin untuk menambah jenis barang baru ke inventory.';
-      } else if (actionObj.type === 'INCREASE_STOCK') {
-        descEl.textContent = `Masukkan Kode Admin untuk MENAMBAH stok barang "${actionObj.productName}".`;
-      } else if (actionObj.type === 'DECREASE_STOCK') {
-        descEl.textContent = `Masukkan Kode Admin untuk MENGURANGI stok barang "${actionObj.productName}".`;
-      } else if (actionObj.type === 'DELETE_PRODUCT') {
-        descEl.textContent = `Masukkan Kode Admin untuk MENGHAPUS barang "${actionObj.productName}" dari daftar.`;
-      }
+      const messages = {
+        ADD_NEW_PRODUCT: 'Masukkan Kode Admin untuk menambah jenis barang baru ke inventory.',
+        INCREASE_STOCK: `Masukkan Kode Admin untuk MENAMBAH stok barang "${actionObj.productName}".`,
+        DECREASE_STOCK: `Masukkan Kode Admin untuk MENGURANGI stok barang "${actionObj.productName}".`,
+        DELETE_PRODUCT: `Masukkan Kode Admin untuk MENGHAPUS barang "${actionObj.productName}" dari daftar.`,
+        SAVE_STORE_SETTINGS: 'Masukkan Kode Admin untuk menyimpan perubahan identitas toko & struk.',
+        ADD_CASHIER: `Masukkan Kode Admin untuk menambahkan akun kasir "${actionObj.name}".`,
+        DELETE_CASHIER: `Masukkan Kode Admin untuk menghapus kasir "${actionObj.name}".`,
+        CHANGE_ADMIN_CODE: 'Masukkan Kode Admin saat ini untuk mengganti Kode Admin baru.',
+        RESET_ALL_DATA: 'PERINGATAN: Masukkan Kode Admin untuk menghapus semua barang & riwayat transaksi!'
+      };
 
+      descEl.textContent = messages[actionObj.type] || 'Masukkan Kode Admin untuk melanjutkan.';
       document.getElementById('admin-verify-input').value = '';
       document.getElementById('admin-code-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('admin-verify-input').focus(), 50);
@@ -1686,7 +1941,6 @@
 
       const action = pendingAdminAction;
       closeAdminCodeModal();
-
       if (!action) return;
 
       if (action.type === 'ADD_NEW_PRODUCT') {
@@ -1698,9 +1952,38 @@
       } else if (action.type === 'DELETE_PRODUCT') {
         products = products.filter((p) => p.id !== action.productId);
         cart = cart.filter((c) => c.productId !== action.productId);
-        saveAllData();
+        saveAllData(true);
         refreshAllViews();
         showToast('Barang berhasil dihapus dari inventory.');
+      } else if (action.type === 'SAVE_STORE_SETTINGS') {
+        storeSettings = action.payload;
+        saveAllData(true);
+        refreshAllViews();
+        showToast('Pengaturan toko & struk berhasil disimpan!');
+      } else if (action.type === 'ADD_CASHIER') {
+        accessCodes.cashiers[action.code] = action.name;
+        document.getElementById('new-cashier-name').value = '';
+        document.getElementById('new-cashier-code').value = '';
+        saveAllData(true);
+        renderSettingsView();
+        showToast(`Kasir "${action.name}" berhasil ditambahkan!`);
+      } else if (action.type === 'DELETE_CASHIER') {
+        delete accessCodes.cashiers[action.code];
+        saveAllData(true);
+        renderSettingsView();
+        showToast(`Kasir "${action.name}" berhasil dihapus.`);
+      } else if (action.type === 'CHANGE_ADMIN_CODE') {
+        accessCodes.admin = action.newCode;
+        document.getElementById('set-new-admin-code').value = '';
+        saveAllData(true);
+        showToast('Kode Admin berhasil diperbarui!');
+      } else if (action.type === 'RESET_ALL_DATA') {
+        products = [];
+        transactions = [];
+        cart = [];
+        saveAllData(true);
+        refreshAllViews();
+        showToast('Seluruh data barang & transaksi telah dikosongkan.');
       }
     }
 
@@ -1721,7 +2004,8 @@
         return;
       }
 
-      const sku = rawSku || 'AWW-' + String(products.length + 1).padStart(3, '0');
+      const prefix = (storeSettings.storeName || 'AWW').replace(/\s+/g, '').toUpperCase();
+      const sku = rawSku || `${prefix}-${String(products.length + 1).padStart(3, '0')}`;
 
       products.unshift({
         id: 'prod_' + Date.now(),
@@ -1732,7 +2016,7 @@
         stock: stock
       });
 
-      saveAllData();
+      saveAllData(true);
       refreshAllViews();
       closeAddProductModal();
       showToast(`Barang "${name}" berhasil ditambahkan!`);
@@ -1775,7 +2059,6 @@
           return;
         }
         prod.stock -= qty;
-        // Sesuaikan keranjang jika stok berkurang di bawah jumlah keranjang
         const cartItem = cart.find((c) => c.productId === prod.id);
         if (cartItem && cartItem.qty > prod.stock) {
           if (prod.stock === 0) {
@@ -1787,7 +2070,7 @@
         showToast(`Stok "${prod.name}" berkurang -${qty}.`);
       }
 
-      saveAllData();
+      saveAllData(true);
       refreshAllViews();
       closeAdjustStockModal();
     }
@@ -1865,54 +2148,120 @@
         .join('');
     }
 
-    /* ==================== UBAH KODE PIN ==================== */
-    function openChangePinModal() {
-      document.getElementById('pin-admin-current').value = '';
-      document.getElementById('pin-admin-new').value = '';
-      const cashierKeys = Object.keys(accessCodes.cashiers);
-      document.getElementById('pin-kasir1-new').value = cashierKeys[0] || '1111';
-      document.getElementById('pin-kasir2-new').value = cashierKeys[1] || '2222';
-      document.getElementById('change-pin-modal').classList.remove('hidden');
+    /* ==================== 4. TAB PENGATURAN ==================== */
+    function renderSettingsView() {
+      document.getElementById('set-store-name').value = storeSettings.storeName || 'AWW';
+      document.getElementById('set-store-tagline').value = storeSettings.storeTagline || 'TOKO BARANG DISKONAN';
+      document.getElementById('set-receipt-policy').value = storeSettings.receiptPolicy || DEFAULT_SETTINGS.receiptPolicy;
+      document.getElementById('set-receipt-footer').value = storeSettings.receiptFooter || DEFAULT_SETTINGS.receiptFooter;
+      document.getElementById('set-firebase-url').value = firebaseUrl || '';
+
+      const cashierListEl = document.getElementById('settings-cashier-list');
+      const entries = Object.entries(accessCodes.cashiers || {});
+      cashierListEl.innerHTML = entries
+        .map(([code, name]) => {
+          const canDelete = entries.length > 1;
+          return `
+            <div class="cashier-list-item">
+              <div>
+                <strong>${escapeHtml(name)}</strong>
+                <span class="badge badge-blue" style="margin-left: 6px;">Kode: ${escapeHtml(code)}</span>
+              </div>
+              ${
+                canDelete
+                  ? `<button type="button" class="btn-red" style="padding: 4px 10px; font-size: 0.78rem;" onclick="requestAdminAction({ type: 'DELETE_CASHIER', code: '${escapeHtml(code)}', name: '${escapeHtml(name)}' })">Hapus</button>`
+                  : `<span style="font-size: 0.75rem; color: var(--text-muted);">Utama</span>`
+              }
+            </div>
+          `;
+        })
+        .join('');
     }
 
-    function closeChangePinModal() {
-      document.getElementById('change-pin-modal').classList.add('hidden');
+    function saveStoreSettings() {
+      const storeName = document.getElementById('set-store-name').value.trim() || 'AWW';
+      const storeTagline = document.getElementById('set-store-tagline').value.trim() || 'TOKO BARANG DISKONAN';
+      const receiptPolicy = document.getElementById('set-receipt-policy').value.trim() || DEFAULT_SETTINGS.receiptPolicy;
+      const receiptFooter = document.getElementById('set-receipt-footer').value.trim() || `Terima kasih telah berbelanja di ${storeName}`;
+
+      requestAdminAction({
+        type: 'SAVE_STORE_SETTINGS',
+        payload: { storeName, storeTagline, receiptPolicy, receiptFooter }
+      });
     }
 
-    function saveNewPins() {
-      const currentAdmin = document.getElementById('pin-admin-current').value.trim();
-      if (currentAdmin !== accessCodes.admin) {
-        showToast('Kode Admin saat ini salah!', true);
+    function addCashierAccount() {
+      const name = document.getElementById('new-cashier-name').value.trim();
+      const code = document.getElementById('new-cashier-code').value.trim();
+
+      if (!name || !code) {
+        showToast('Isi nama kasir dan kode PIN-nya!', true);
+        return;
+      }
+      if (accessCodes.cashiers[code] || code === accessCodes.admin) {
+        showToast('Kode PIN sudah digunakan!', true);
         return;
       }
 
-      const newAdmin = document.getElementById('pin-admin-new').value.trim();
-      const newK1 = document.getElementById('pin-kasir1-new').value.trim();
-      const newK2 = document.getElementById('pin-kasir2-new').value.trim();
+      requestAdminAction({ type: 'ADD_CASHIER', name, code });
+    }
 
-      if (!newK1 || !newK2) {
-        showToast('Kode Kasir 1 dan Kasir 2 tidak boleh kosong!', true);
+    function changeAdminCode() {
+      const newCode = document.getElementById('set-new-admin-code').value.trim();
+      if (!newCode || newCode.length < 4) {
+        showToast('Kode Admin baru minimal 4 karakter!', true);
         return;
       }
-
-      if (newK1 === newK2) {
-        showToast('Kode Kasir 1 dan Kasir 2 harus berbeda!', true);
+      if (accessCodes.cashiers[newCode]) {
+        showToast('Kode tidak boleh sama dengan kode kasir!', true);
         return;
       }
+      requestAdminAction({ type: 'CHANGE_ADMIN_CODE', newCode });
+    }
 
-      if (newAdmin) accessCodes.admin = newAdmin;
-      accessCodes.cashiers = {
-        [newK1]: 'Kasir 1',
-        [newK2]: 'Kasir 2'
+    function exportBackupJson() {
+      const backupPayload = {
+        exportedAt: new Date().toISOString(),
+        storeSettings,
+        accessCodes,
+        products,
+        transactions
       };
-
-      saveAllData();
-      closeChangePinModal();
-      showToast('Pengaturan kode PIN berhasil diperbarui!');
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_${(storeSettings.storeName || 'AWW').toLowerCase()}_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File cadangan berhasil diunduh.');
     }
 
-    /* ==================== 4. STRUK & RIWAYAT TRANSAKSI ==================== */
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.products)) products = parsed.products;
+          if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
+          if (parsed.accessCodes) accessCodes = parsed.accessCodes;
+          if (parsed.storeSettings) storeSettings = parsed.storeSettings;
+          saveAllData(true);
+          refreshAllViews();
+          showToast('Data cadangan berhasil dipulihkan!');
+        } catch (err) {
+          showToast('Format file cadangan tidak valid!', true);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* ==================== 5. STRUK & RIWAYAT TRANSAKSI ==================== */
     function openReceiptModal(tx) {
+      applyStoreSettingsToUI();
       document.getElementById('rec-no').textContent = tx.receiptNo;
       document.getElementById('rec-datetime').textContent = tx.dateStr;
       document.getElementById('rec-cashier').textContent = tx.cashierName;
@@ -1966,8 +2315,8 @@
           const itemSummary = tx.items.map((i) => `${escapeHtml(i.name)} (${i.qty}x)`).join(', ');
           return `
             <tr>
-              <td><strong>${tx.receiptNo}</strong></td>
-              <td>${tx.dateStr}</td>
+              <td><strong>${escapeHtml(tx.receiptNo)}</strong></td>
+              <td>${escapeHtml(tx.dateStr)}</td>
               <td><span class="badge badge-blue">${escapeHtml(tx.cashierName)}</span></td>
               <td style="max-width: 260px;">${itemSummary}</td>
               <td style="font-weight: 800; color: var(--red-primary);">${formatRupiah(tx.total)}</td>
@@ -1987,16 +2336,12 @@
       if (tx) openReceiptModal(tx);
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     // Inisialisasi awal
+    applyStoreSettingsToUI();
     updateHeaderCounters();
+    if (firebaseUrl) {
+      updateSyncPill('☁️ Firebase Aktif');
+    }
   </script>
 </body>
 </html>

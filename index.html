@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AWW — Kasir & Inventory Toko Barang Diskonan</title>
+  <title>HasHus Store — Kasir & Inventory Toko Barang Diskonan</title>
   <style>
     :root {
       /* Palet Utama: Biru, Kuning, Merah */
@@ -169,10 +169,10 @@
       justify-content: center;
       background: var(--blue-primary);
       color: var(--yellow-primary);
-      font-size: 2rem;
+      font-size: 1.55rem;
       font-weight: 900;
-      letter-spacing: 2px;
-      padding: 10px 24px;
+      letter-spacing: 1px;
+      padding: 10px 20px;
       border-radius: 12px;
       border: 3px solid var(--yellow-primary);
       box-shadow: 0 4px 0 var(--red-primary);
@@ -205,7 +205,6 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
     }
 
     .keypad-btn {
@@ -227,18 +226,6 @@
       background: var(--red-light);
       color: var(--red-primary);
       border-color: #FCA5A5;
-    }
-
-    .code-hint-box {
-      margin-top: 16px;
-      padding: 10px 12px;
-      background: var(--yellow-light);
-      border: 1px dashed var(--yellow-dark);
-      border-radius: 8px;
-      font-size: 0.8rem;
-      color: #713F12;
-      text-align: left;
-      line-height: 1.5;
     }
 
     /* ==================== TOP NAVBAR ==================== */
@@ -273,10 +260,10 @@
       background: var(--yellow-primary);
       color: var(--blue-dark);
       font-weight: 900;
-      font-size: 1.35rem;
-      padding: 6px 14px;
+      font-size: 1.12rem;
+      padding: 6px 12px;
       border-radius: 8px;
-      letter-spacing: 1.5px;
+      letter-spacing: 0.6px;
       box-shadow: 0 3px 0 var(--red-primary);
     }
 
@@ -762,7 +749,7 @@
     .receipt-store-name {
       font-size: 1.35rem;
       font-weight: 900;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       margin-bottom: 2px;
     }
 
@@ -869,7 +856,7 @@
   <!-- ==================== 1. LOCK SCREEN (KODE KASIR) ==================== -->
   <section id="lock-screen">
     <div class="lock-card">
-      <div class="brand-logo-box" id="lock-store-logo">AWW</div>
+      <div class="brand-logo-box" id="lock-store-logo">HasHus Store</div>
       <h1>Sistem Kasir & Inventory</h1>
       <p id="lock-store-tagline">Khusus Toko Barang Diskonan &bull; Masukkan Kode Kasir</p>
 
@@ -896,12 +883,6 @@
         <button type="button" class="keypad-btn" onclick="appendPin('0')">0</button>
         <button type="button" class="keypad-btn btn-red" onclick="loginCashier()">Masuk</button>
       </div>
-
-      <div class="code-hint-box">
-        <strong>Info Kode Akses Default:</strong><br />
-        &bull; Kode Kasir 1: <strong>1111</strong> | Kode Kasir 2: <strong>2222</strong><br />
-        &bull; Kode Admin (Inventory & Pengaturan): <strong>9999</strong>
-      </div>
     </div>
   </section>
 
@@ -910,9 +891,9 @@
     <header class="app-header">
       <div class="header-inner">
         <div class="header-brand">
-          <div class="header-logo" id="header-store-logo">AWW</div>
+          <div class="header-logo" id="header-store-logo">HasHus Store</div>
           <div class="header-title">
-            <h2 id="header-store-name">TOKO AWW</h2>
+            <h2 id="header-store-name">HasHus Store</h2>
             <span id="header-store-tagline">Spesialis Barang Diskonan</span>
           </div>
         </div>
@@ -927,7 +908,7 @@
           <button type="button" class="nav-tab" id="tab-btn-hist" onclick="switchTab('hist')">
             🧾 Riwayat Struk (<span id="nav-hist-count">0</span>)
           </button>
-          <button type="button" class="nav-tab" id="tab-btn-set" onclick="switchTab('set')">
+          <button type="button" class="nav-tab" id="tab-btn-set" onclick="requestAdminAction({ type: 'OPEN_SETTINGS' })">
             ⚙️ Pengaturan
           </button>
         </nav>
@@ -1123,7 +1104,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: PENGATURAN (RESTORED) ==================== -->
+      <!-- ==================== TAB 4: PENGATURAN ==================== -->
       <section id="view-set" class="hidden">
         <div class="settings-grid">
           <!-- 1. Pengaturan Toko & Struk -->
@@ -1133,7 +1114,7 @@
             </div>
             <div class="form-group">
               <label for="set-store-name">Nama Toko (Tampil di Header & Struk)</label>
-              <input type="text" id="set-store-name" placeholder="Contoh: AWW" />
+              <input type="text" id="set-store-name" placeholder="Contoh: HasHus Store" />
             </div>
             <div class="form-group">
               <label for="set-store-tagline">Sub-Judul / Keterangan Toko</label>
@@ -1175,12 +1156,12 @@
             </div>
 
             <div class="form-group">
-              <label for="set-new-admin-code">Ubah Kode Admin / Gudang</label>
+              <label for="set-new-admin-code">Ubah Kode PIN Admin / Gudang</label>
               <div style="display: flex; gap: 8px;">
-                <input type="text" id="set-new-admin-code" placeholder="Kode Admin baru..." />
+                <input type="text" id="set-new-admin-code" placeholder="Kode PIN Admin baru..." />
                 <button type="button" class="btn-blue" onclick="changeAdminCode()">🔐 Ubah</button>
               </div>
-              <div class="form-hint">Kode Admin digunakan untuk menambah/mengurangi stok dan mengubah pengaturan.</div>
+              <div class="form-hint">Kode PIN Admin digunakan untuk membuka Pengaturan serta menambah/mengurangi stok.</div>
             </div>
           </div>
 
@@ -1242,18 +1223,18 @@
   <div id="admin-code-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>🔐 Verifikasi Kode Admin</h3>
+        <h3>🔐 Verifikasi Kode PIN Admin</h3>
         <button type="button" class="btn-outline" style="padding: 4px 10px;" onclick="closeAdminCodeModal()">✕</button>
       </div>
       <p id="admin-action-desc" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
-        Masukkan Kode Admin untuk melanjutkan perubahan.
+        Masukkan Kode PIN Admin untuk melanjutkan.
       </p>
       <div class="form-group">
-        <label for="admin-verify-input">Kode Admin / Gudang</label>
+        <label for="admin-verify-input">Kode PIN Admin</label>
         <input
           type="password"
           id="admin-verify-input"
-          placeholder="Masukkan kode (Default: 9999)"
+          placeholder="Masukkan Kode PIN Admin..."
           onkeydown="if(event.key === 'Enter') confirmAdminAction()"
         />
       </div>
@@ -1274,7 +1255,7 @@
       <form id="add-product-form" onsubmit="saveNewProduct(event)">
         <div class="form-group">
           <label for="prod-sku-input">Kode Barang / SKU (Opsional)</label>
-          <input type="text" id="prod-sku-input" placeholder="Otomatis jika dikosongkan (misal: AWW-001)" />
+          <input type="text" id="prod-sku-input" placeholder="Otomatis jika dikosongkan (misal: HASHUS-001)" />
         </div>
         <div class="form-group">
           <label for="prod-name-input">Nama Barang *</label>
@@ -1331,7 +1312,7 @@
 
       <div id="receipt-print-area">
         <div class="receipt-center">
-          <div class="receipt-store-name" id="rec-store-name">AWW</div>
+          <div class="receipt-store-name" id="rec-store-name">HasHus Store</div>
           <div id="rec-store-tagline">TOKO BARANG DISKONAN</div>
         </div>
         <div class="receipt-divider"></div>
@@ -1371,7 +1352,7 @@
         </div>
 
         <div class="receipt-center" id="rec-footer-text" style="margin-top: 8px; font-size: 0.78rem;">
-          Terima kasih telah berbelanja di AWW
+          Terima kasih telah berbelanja di HasHus Store
         </div>
       </div>
 
@@ -1387,15 +1368,15 @@
   <script>
     /* ==================== KONFIGURASI & STORAGE ==================== */
     const STORAGE_KEYS = {
-      PRODUCTS: 'aww_pos_products_v1',
-      TRANSACTIONS: 'aww_pos_transactions_v1',
-      CODES: 'aww_pos_codes_v1',
-      SETTINGS: 'aww_pos_settings_v1',
-      FIREBASE_URL: 'aww_pos_firebase_url_v1'
+      PRODUCTS: 'hashus_pos_products_v1',
+      TRANSACTIONS: 'hashus_pos_transactions_v1',
+      CODES: 'hashus_pos_codes_v1',
+      SETTINGS: 'hashus_pos_settings_v1',
+      FIREBASE_URL: 'hashus_pos_firebase_url_v1'
     };
 
     const DEFAULT_CODES = {
-      admin: '9999',
+      admin: '979897',
       cashiers: {
         '1111': 'Kasir 1',
         '2222': 'Kasir 2'
@@ -1403,16 +1384,26 @@
     };
 
     const DEFAULT_SETTINGS = {
-      storeName: 'AWW',
+      storeName: 'HasHus Store',
       storeTagline: 'TOKO BARANG DISKONAN',
       receiptPolicy: 'BARANG DISKONAN YANG SUDAH DIBELI TIDAK DAPAT DITUKAR DALAM BENTUK APA PUN.',
-      receiptFooter: 'Terima kasih telah berbelanja di AWW'
+      receiptFooter: 'Terima kasih telah berbelanja di HasHus Store'
     };
 
     // State Aplikasi (Inventory awal kosong)
     let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS)) || [];
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) || [];
     let accessCodes = JSON.parse(localStorage.getItem(STORAGE_KEYS.CODES)) || DEFAULT_CODES;
+
+    // Migrasi otomatis PIN admin default lama (9999) ke 979897
+    if (!accessCodes || !accessCodes.admin || accessCodes.admin === '9999') {
+      accessCodes = {
+        admin: '979897',
+        cashiers: (accessCodes && accessCodes.cashiers) ? accessCodes.cashiers : DEFAULT_CODES.cashiers
+      };
+      localStorage.setItem(STORAGE_KEYS.CODES, JSON.stringify(accessCodes));
+    }
+
     let storeSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)) || DEFAULT_SETTINGS;
     let firebaseUrl = localStorage.getItem(STORAGE_KEYS.FIREBASE_URL) || '';
     let lastSyncTimestamp = 0;
@@ -1450,7 +1441,7 @@
     }
 
     function applyStoreSettingsToUI() {
-      const name = storeSettings.storeName || 'AWW';
+      const name = storeSettings.storeName || 'HasHus Store';
       const tagline = storeSettings.storeTagline || 'TOKO BARANG DISKONAN';
       const policy = storeSettings.receiptPolicy || DEFAULT_SETTINGS.receiptPolicy;
       const footer = storeSettings.receiptFooter || `Terima kasih telah berbelanja di ${name}`;
@@ -1458,7 +1449,7 @@
       document.getElementById('lock-store-logo').textContent = name;
       document.getElementById('lock-store-tagline').textContent = `${tagline} • Masukkan Kode Kasir`;
       document.getElementById('header-store-logo').textContent = name;
-      document.getElementById('header-store-name').textContent = `TOKO ${name}`;
+      document.getElementById('header-store-name').textContent = name;
       document.getElementById('header-store-tagline').textContent = tagline;
       document.getElementById('pos-policy-banner').textContent = `⚠️ ${policy}`;
 
@@ -1497,7 +1488,7 @@
 
     async function pushToFirebase() {
       if (!firebaseUrl) return;
-      const endpoint = `${cleanFirebaseBaseUrl(firebaseUrl)}/aww_pos_data.json`;
+      const endpoint = `${cleanFirebaseBaseUrl(firebaseUrl)}/hashus_pos_data.json`;
       const now = Date.now();
       lastSyncTimestamp = now;
       try {
@@ -1527,7 +1518,7 @@
         updateSyncPill('💾 Mode Lokal');
         return;
       }
-      const endpoint = `${cleanFirebaseBaseUrl(firebaseUrl)}/aww_pos_data.json`;
+      const endpoint = `${cleanFirebaseBaseUrl(firebaseUrl)}/hashus_pos_data.json`;
       try {
         const res = await fetch(endpoint);
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1546,7 +1537,6 @@
             if (isManualConnect) showToast('Berhasil terhubung & memuat data dari Firebase!');
           }
         } else if (isManualConnect) {
-          // Database Firebase masih kosong, unggah data awal
           await pushToFirebase();
           showToast('Terhubung ke Firebase! Data awal berhasil diunggah.');
         }
@@ -1578,7 +1568,6 @@
       showToast('Koneksi Firebase diputuskan. Kembali ke mode lokal.');
     }
 
-    // Cek pembaruan Firebase tiap 5 detik jika terhubung
     setInterval(() => {
       if (firebaseUrl && currentCashier) {
         pullFromFirebase(false);
@@ -1849,6 +1838,11 @@
       }
     }
 
+    function getStoreCodePrefix() {
+      const raw = (storeSettings.storeName || 'HASHUS').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      return raw.slice(0, 6) || 'HASHUS';
+    }
+
     function processCheckout() {
       if (cart.length === 0) {
         showToast('Keranjang belanja masih kosong!', true);
@@ -1878,7 +1872,7 @@
       });
 
       const now = new Date();
-      const prefix = (storeSettings.storeName || 'AWW').replace(/\s+/g, '').toUpperCase();
+      const prefix = getStoreCodePrefix();
       const receiptNo = `${prefix}-${now.getFullYear().toString().slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(transactions.length + 1).padStart(4, '0')}`;
 
       const txRecord = {
@@ -1909,18 +1903,19 @@
       const descEl = document.getElementById('admin-action-desc');
 
       const messages = {
-        ADD_NEW_PRODUCT: 'Masukkan Kode Admin untuk menambah jenis barang baru ke inventory.',
-        INCREASE_STOCK: `Masukkan Kode Admin untuk MENAMBAH stok barang "${actionObj.productName}".`,
-        DECREASE_STOCK: `Masukkan Kode Admin untuk MENGURANGI stok barang "${actionObj.productName}".`,
-        DELETE_PRODUCT: `Masukkan Kode Admin untuk MENGHAPUS barang "${actionObj.productName}" dari daftar.`,
-        SAVE_STORE_SETTINGS: 'Masukkan Kode Admin untuk menyimpan perubahan identitas toko & struk.',
-        ADD_CASHIER: `Masukkan Kode Admin untuk menambahkan akun kasir "${actionObj.name}".`,
-        DELETE_CASHIER: `Masukkan Kode Admin untuk menghapus kasir "${actionObj.name}".`,
-        CHANGE_ADMIN_CODE: 'Masukkan Kode Admin saat ini untuk mengganti Kode Admin baru.',
-        RESET_ALL_DATA: 'PERINGATAN: Masukkan Kode Admin untuk menghapus semua barang & riwayat transaksi!'
+        OPEN_SETTINGS: 'Masukkan Kode PIN Admin untuk mengakses menu Pengaturan.',
+        ADD_NEW_PRODUCT: 'Masukkan Kode PIN Admin untuk menambah jenis barang baru ke inventory.',
+        INCREASE_STOCK: `Masukkan Kode PIN Admin untuk MENAMBAH stok barang "${actionObj.productName}".`,
+        DECREASE_STOCK: `Masukkan Kode PIN Admin untuk MENGURANGI stok barang "${actionObj.productName}".`,
+        DELETE_PRODUCT: `Masukkan Kode PIN Admin untuk MENGHAPUS barang "${actionObj.productName}" dari daftar.`,
+        SAVE_STORE_SETTINGS: 'Masukkan Kode PIN Admin untuk menyimpan perubahan identitas toko & struk.',
+        ADD_CASHIER: `Masukkan Kode PIN Admin untuk menambahkan akun kasir "${actionObj.name}".`,
+        DELETE_CASHIER: `Masukkan Kode PIN Admin untuk menghapus kasir "${actionObj.name}".`,
+        CHANGE_ADMIN_CODE: 'Masukkan Kode PIN Admin saat ini untuk mengganti Kode PIN Admin baru.',
+        RESET_ALL_DATA: 'PERINGATAN: Masukkan Kode PIN Admin untuk menghapus semua barang & riwayat transaksi!'
       };
 
-      descEl.textContent = messages[actionObj.type] || 'Masukkan Kode Admin untuk melanjutkan.';
+      descEl.textContent = messages[actionObj.type] || 'Masukkan Kode PIN Admin untuk melanjutkan.';
       document.getElementById('admin-verify-input').value = '';
       document.getElementById('admin-code-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('admin-verify-input').focus(), 50);
@@ -1934,7 +1929,7 @@
     function confirmAdminAction() {
       const enteredCode = document.getElementById('admin-verify-input').value.trim();
       if (enteredCode !== accessCodes.admin) {
-        showToast('Kode Admin salah! Akses ditolak.', true);
+        showToast('Kode PIN Admin salah! Akses ditolak.', true);
         document.getElementById('admin-verify-input').value = '';
         return;
       }
@@ -1943,7 +1938,9 @@
       closeAdminCodeModal();
       if (!action) return;
 
-      if (action.type === 'ADD_NEW_PRODUCT') {
+      if (action.type === 'OPEN_SETTINGS') {
+        switchTab('set');
+      } else if (action.type === 'ADD_NEW_PRODUCT') {
         document.getElementById('add-product-form').reset();
         document.getElementById('prod-stock-input').value = 1;
         document.getElementById('add-product-modal').classList.remove('hidden');
@@ -1976,7 +1973,7 @@
         accessCodes.admin = action.newCode;
         document.getElementById('set-new-admin-code').value = '';
         saveAllData(true);
-        showToast('Kode Admin berhasil diperbarui!');
+        showToast('Kode PIN Admin berhasil diperbarui!');
       } else if (action.type === 'RESET_ALL_DATA') {
         products = [];
         transactions = [];
@@ -2004,7 +2001,7 @@
         return;
       }
 
-      const prefix = (storeSettings.storeName || 'AWW').replace(/\s+/g, '').toUpperCase();
+      const prefix = getStoreCodePrefix();
       const sku = rawSku || `${prefix}-${String(products.length + 1).padStart(3, '0')}`;
 
       products.unshift({
@@ -2150,7 +2147,7 @@
 
     /* ==================== 4. TAB PENGATURAN ==================== */
     function renderSettingsView() {
-      document.getElementById('set-store-name').value = storeSettings.storeName || 'AWW';
+      document.getElementById('set-store-name').value = storeSettings.storeName || 'HasHus Store';
       document.getElementById('set-store-tagline').value = storeSettings.storeTagline || 'TOKO BARANG DISKONAN';
       document.getElementById('set-receipt-policy').value = storeSettings.receiptPolicy || DEFAULT_SETTINGS.receiptPolicy;
       document.getElementById('set-receipt-footer').value = storeSettings.receiptFooter || DEFAULT_SETTINGS.receiptFooter;
@@ -2179,7 +2176,7 @@
     }
 
     function saveStoreSettings() {
-      const storeName = document.getElementById('set-store-name').value.trim() || 'AWW';
+      const storeName = document.getElementById('set-store-name').value.trim() || 'HasHus Store';
       const storeTagline = document.getElementById('set-store-tagline').value.trim() || 'TOKO BARANG DISKONAN';
       const receiptPolicy = document.getElementById('set-receipt-policy').value.trim() || DEFAULT_SETTINGS.receiptPolicy;
       const receiptFooter = document.getElementById('set-receipt-footer').value.trim() || `Terima kasih telah berbelanja di ${storeName}`;
@@ -2209,7 +2206,7 @@
     function changeAdminCode() {
       const newCode = document.getElementById('set-new-admin-code').value.trim();
       if (!newCode || newCode.length < 4) {
-        showToast('Kode Admin baru minimal 4 karakter!', true);
+        showToast('Kode PIN Admin baru minimal 4 karakter!', true);
         return;
       }
       if (accessCodes.cashiers[newCode]) {
@@ -2231,7 +2228,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup_${(storeSettings.storeName || 'AWW').toLowerCase()}_${Date.now()}.json`;
+      a.download = `backup_${getStoreCodePrefix().toLowerCase()}_${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('File cadangan berhasil diunduh.');

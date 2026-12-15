@@ -862,11 +862,14 @@
 
       <input
         type="password"
+        inputmode="numeric"
+        pattern="[0-9]*"
         id="cashier-pin-input"
         class="pin-input-display"
         placeholder="••••"
         maxlength="10"
         autocomplete="off"
+        oninput="filterNumericOnly(this)"
       />
 
       <div class="keypad-grid">
@@ -983,11 +986,12 @@
             <div class="form-group">
               <label for="cash-received-input">Uang Tunai Diterima (Rp)</label>
               <input
-                type="number"
+                type="text"
+                inputmode="numeric"
                 id="cash-received-input"
                 placeholder="Masukkan nominal uang pembeli..."
-                min="0"
-                oninput="updateChangeDisplay()"
+                autocomplete="off"
+                oninput="handleCurrencyInput(this, updateChangeDisplay)"
               />
               <div class="quick-cash-grid">
                 <button type="button" class="quick-cash-btn" onclick="setExactCash()">Uang Pas</button>
@@ -1128,9 +1132,14 @@
               <label for="set-receipt-footer">Pesan Penutup Struk</label>
               <input type="text" id="set-receipt-footer" />
             </div>
-            <button type="button" class="btn-blue" style="width: 100%;" onclick="saveStoreSettings()">
-              🔐 Simpan Pengaturan Toko
-            </button>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <button type="button" class="btn-yellow" style="width: 100%;" onclick="testPrintReceipt()">
+                🧾 Test Print & Lihat Contoh Nota
+              </button>
+              <button type="button" class="btn-blue" style="width: 100%;" onclick="saveStoreSettings()">
+                🔐 Simpan Pengaturan Toko
+              </button>
+            </div>
           </div>
 
           <!-- 2. Manajemen Kode Kasir & Admin -->
@@ -1148,7 +1157,14 @@
               <strong style="font-size: 0.86rem; display: block; margin-bottom: 8px;">+ Tambah Kasir Baru</strong>
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
                 <input type="text" id="new-cashier-name" placeholder="Nama (misal: Kasir 3)" />
-                <input type="text" id="new-cashier-code" placeholder="Kode PIN (misal: 3333)" />
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  id="new-cashier-code"
+                  placeholder="Kode PIN (angka)"
+                  oninput="filterNumericOnly(this)"
+                />
               </div>
               <button type="button" class="btn-yellow" style="width: 100%; padding: 8px;" onclick="addCashierAccount()">
                 🔐 Tambah Kasir
@@ -1158,7 +1174,14 @@
             <div class="form-group">
               <label for="set-new-admin-code">Ubah Kode PIN Admin / Gudang</label>
               <div style="display: flex; gap: 8px;">
-                <input type="text" id="set-new-admin-code" placeholder="Kode PIN Admin baru..." />
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  id="set-new-admin-code"
+                  placeholder="Kode PIN Admin baru (angka)..."
+                  oninput="filterNumericOnly(this)"
+                />
                 <button type="button" class="btn-blue" onclick="changeAdminCode()">🔐 Ubah</button>
               </div>
               <div class="form-hint">Kode PIN Admin digunakan untuk membuka Pengaturan serta menambah/mengurangi stok.</div>
@@ -1233,8 +1256,12 @@
         <label for="admin-verify-input">Kode PIN Admin</label>
         <input
           type="password"
+          inputmode="numeric"
+          pattern="[0-9]*"
           id="admin-verify-input"
           placeholder="Masukkan Kode PIN Admin..."
+          autocomplete="off"
+          oninput="filterNumericOnly(this)"
           onkeydown="if(event.key === 'Enter') confirmAdminAction()"
         />
       </div>
@@ -1263,15 +1290,31 @@
         </div>
         <div class="form-group">
           <label for="prod-normal-price-input">Harga Normal / Sebelum Diskon (Rp) *</label>
-          <input type="number" id="prod-normal-price-input" required min="0" placeholder="Contoh: 120000" />
+          <input
+            type="text"
+            inputmode="numeric"
+            id="prod-normal-price-input"
+            required
+            autocomplete="off"
+            placeholder="Contoh: 120.000"
+            oninput="handleCurrencyInput(this)"
+          />
         </div>
         <div class="form-group">
           <label for="prod-discount-price-input">Harga Diskon / Harga Jual Kasir (Rp) *</label>
-          <input type="number" id="prod-discount-price-input" required min="1" placeholder="Contoh: 65000" />
+          <input
+            type="text"
+            inputmode="numeric"
+            id="prod-discount-price-input"
+            required
+            autocomplete="off"
+            placeholder="Contoh: 65.000"
+            oninput="handleCurrencyInput(this)"
+          />
         </div>
         <div class="form-group">
           <label for="prod-stock-input">Jumlah Stok Awal *</label>
-          <input type="number" id="prod-stock-input" required min="1" value="1" />
+          <input type="number" inputmode="numeric" id="prod-stock-input" required min="1" value="1" />
         </div>
         <div class="modal-actions">
           <button type="button" class="btn-outline" onclick="closeAddProductModal()">Batal</button>
@@ -1291,7 +1334,7 @@
       <p id="adjust-stock-subtitle" style="font-size: 0.9rem; margin-bottom: 12px; color: var(--text-muted);"></p>
       <div class="form-group">
         <label for="adjust-stock-qty-input">Jumlah Unit</label>
-        <input type="number" id="adjust-stock-qty-input" min="1" value="1" />
+        <input type="number" inputmode="numeric" id="adjust-stock-qty-input" min="1" value="1" />
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-outline" onclick="closeAdjustStockModal()">Batal</button>
@@ -1306,7 +1349,7 @@
   <div id="receipt-modal" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width: 400px;">
       <div class="modal-header no-print">
-        <h3>🧾 Struk Pembelian</h3>
+        <h3 id="receipt-modal-title">🧾 Struk Pembelian</h3>
         <button type="button" class="btn-outline" style="padding: 4px 10px;" onclick="closeReceiptModal()">✕</button>
       </div>
 
@@ -1395,7 +1438,6 @@
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) || [];
     let accessCodes = JSON.parse(localStorage.getItem(STORAGE_KEYS.CODES)) || DEFAULT_CODES;
 
-    // Migrasi otomatis PIN admin default lama (9999) ke 979897
     if (!accessCodes || !accessCodes.admin || accessCodes.admin === '9999') {
       accessCodes = {
         admin: '979897',
@@ -1413,9 +1455,29 @@
     let pendingAdminAction = null;
     let currentAdjustContext = null;
 
-    /* ==================== HELPER FORMAT ==================== */
+    /* ==================== HELPER FORMAT & INPUT ==================== */
     function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function formatThousands(val) {
+      const digits = String(val || '').replace(/\D/g, '');
+      if (!digits) return '';
+      return Number(digits).toLocaleString('id-ID');
+    }
+
+    function parseThousands(val) {
+      const digits = String(val || '').replace(/\D/g, '');
+      return digits ? Number(digits) : 0;
+    }
+
+    function handleCurrencyInput(inputEl, callback) {
+      inputEl.value = formatThousands(inputEl.value);
+      if (typeof callback === 'function') callback();
+    }
+
+    function filterNumericOnly(inputEl) {
+      inputEl.value = inputEl.value.replace(/[^0-9]/g, '');
     }
 
     function formatDateTime(dateObj) {
@@ -1600,7 +1662,7 @@
           code: code,
           name: accessCodes.cashiers[code]
         };
-        document.getElementById('active-cashier-label').textContent = `👤 ${currentCashier.name} (${code})`;
+        document.getElementById('active-cashier-label').textContent = `👤 ${currentCashier.name}`;
         document.getElementById('lock-screen').classList.add('hidden');
         document.getElementById('main-app').classList.remove('hidden');
         clearPin();
@@ -1802,13 +1864,15 @@
     }
 
     function setExactCash() {
-      document.getElementById('cash-received-input').value = getCartTotal();
+      const total = getCartTotal();
+      document.getElementById('cash-received-input').value = total > 0 ? formatThousands(total) : '';
       updateChangeDisplay();
     }
 
     function addCash(amount) {
       const input = document.getElementById('cash-received-input');
-      input.value = Number(input.value || 0) + amount;
+      const current = parseThousands(input.value);
+      input.value = formatThousands(current + amount);
       updateChangeDisplay();
     }
 
@@ -1819,10 +1883,11 @@
 
     function updateChangeDisplay() {
       const total = getCartTotal();
-      const cash = Number(document.getElementById('cash-received-input').value || 0);
+      const rawVal = document.getElementById('cash-received-input').value.trim();
+      const cash = parseThousands(rawVal);
       const changeEl = document.getElementById('cart-change-display');
 
-      if (cash === 0 && total > 0) {
+      if (!rawVal && total > 0) {
         changeEl.textContent = 'Rp 0';
         changeEl.style.color = 'var(--text-muted)';
         return;
@@ -1850,8 +1915,8 @@
       }
 
       const total = getCartTotal();
-      const cashInput = document.getElementById('cash-received-input').value;
-      const cashPaid = cashInput === '' ? total : Number(cashInput);
+      const cashInputRaw = document.getElementById('cash-received-input').value.trim();
+      const cashPaid = cashInputRaw === '' ? total : parseThousands(cashInputRaw);
 
       if (cashPaid < total) {
         showToast('Uang tunai pembayaran masih kurang!', true);
@@ -1992,8 +2057,8 @@
       event.preventDefault();
       const rawSku = document.getElementById('prod-sku-input').value.trim();
       const name = document.getElementById('prod-name-input').value.trim();
-      const normalPrice = Number(document.getElementById('prod-normal-price-input').value);
-      const discountPrice = Number(document.getElementById('prod-discount-price-input').value);
+      const normalPrice = parseThousands(document.getElementById('prod-normal-price-input').value);
+      const discountPrice = parseThousands(document.getElementById('prod-discount-price-input').value);
       const stock = Number(document.getElementById('prod-stock-input').value);
 
       if (!name || discountPrice <= 0 || stock < 0) {
@@ -2175,6 +2240,51 @@
         .join('');
     }
 
+    function testPrintReceipt() {
+      const previewName = document.getElementById('set-store-name').value.trim() || storeSettings.storeName || 'HasHus Store';
+      const previewTagline = document.getElementById('set-store-tagline').value.trim() || storeSettings.storeTagline || 'TOKO BARANG DISKONAN';
+      const previewPolicy = document.getElementById('set-receipt-policy').value.trim() || storeSettings.receiptPolicy || DEFAULT_SETTINGS.receiptPolicy;
+      const previewFooter = document.getElementById('set-receipt-footer').value.trim() || `Terima kasih telah berbelanja di ${previewName}`;
+
+      document.getElementById('receipt-modal-title').textContent = '🧾 Test Print & Pratinjau Nota';
+      document.getElementById('rec-store-name').textContent = previewName;
+      document.getElementById('rec-store-tagline').textContent = previewTagline;
+      document.getElementById('rec-policy-box').innerHTML = `PERHATIAN:<br />${escapeHtml(previewPolicy)}`;
+      document.getElementById('rec-footer-text').textContent = previewFooter;
+
+      const now = new Date();
+      const prefix = previewName.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'HASHUS';
+      document.getElementById('rec-no').textContent = `${prefix}-TEST-001`;
+      document.getElementById('rec-datetime').textContent = formatDateTime(now);
+      document.getElementById('rec-cashier').textContent = currentCashier ? currentCashier.name : 'Kasir 1';
+
+      const sampleItems = [
+        { name: 'Contoh Barang Diskon A', qty: 2, price: 25000 },
+        { name: 'Contoh Barang Diskon B', qty: 1, price: 45000 }
+      ];
+
+      const itemsContainer = document.getElementById('rec-items-container');
+      itemsContainer.innerHTML = sampleItems
+        .map(
+          (item) => `
+          <div class="receipt-item-block">
+            <div class="receipt-item-name">${escapeHtml(item.name)}</div>
+            <div class="receipt-row">
+              <span>${item.qty} x ${formatRupiah(item.price)}</span>
+              <span>${formatRupiah(item.qty * item.price)}</span>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      document.getElementById('rec-total').textContent = formatRupiah(95000);
+      document.getElementById('rec-cash').textContent = formatRupiah(100000);
+      document.getElementById('rec-change').textContent = formatRupiah(5000);
+
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
     function saveStoreSettings() {
       const storeName = document.getElementById('set-store-name').value.trim() || 'HasHus Store';
       const storeTagline = document.getElementById('set-store-tagline').value.trim() || 'TOKO BARANG DISKONAN';
@@ -2206,7 +2316,7 @@
     function changeAdminCode() {
       const newCode = document.getElementById('set-new-admin-code').value.trim();
       if (!newCode || newCode.length < 4) {
-        showToast('Kode PIN Admin baru minimal 4 karakter!', true);
+        showToast('Kode PIN Admin baru minimal 4 digit angka!', true);
         return;
       }
       if (accessCodes.cashiers[newCode]) {
@@ -2259,6 +2369,7 @@
     /* ==================== 5. STRUK & RIWAYAT TRANSAKSI ==================== */
     function openReceiptModal(tx) {
       applyStoreSettingsToUI();
+      document.getElementById('receipt-modal-title').textContent = '🧾 Struk Pembelian';
       document.getElementById('rec-no').textContent = tx.receiptNo;
       document.getElementById('rec-datetime').textContent = tx.dateStr;
       document.getElementById('rec-cashier').textContent = tx.cashierName;
@@ -2287,6 +2398,7 @@
 
     function closeReceiptModal() {
       document.getElementById('receipt-modal').classList.add('hidden');
+      applyStoreSettingsToUI();
     }
 
     function renderHistoryTable() {
